@@ -1,10 +1,12 @@
-
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name">MovieFinder</string>
     <string name="app_title">MovieFinder</string>
-    <string name="hint_query" tools:ignore="StringEscaping">Titre d\'un film</string>
+    <string name="hint_query">Titre du film</string>
     <string name="btn_search">Rechercher</string>
     <string name="msg_welcome">Saisissez un titre puis appuyez sur Rechercher</string>
     <string name="msg_empty">Saisissez un titre avant de rechercher</string>
-    <string name="msg_searching">Recherche de « %1$s »…</string>
+    <string name="msg_searching">Recherche de "%1$s"...</string>
+    <string name="cd_poster">Affiche du film</string>
+    <string name="msg_no_result">Aucun film trouv&#233;.</string>
+    <string name="msg_results">%1$d film(s) trouv&#233;(s).</string>
 </resources>
