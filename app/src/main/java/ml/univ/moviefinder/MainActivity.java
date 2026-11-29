@@ -76,16 +76,26 @@ public class MainActivity extends AppCompatActivity {
         viewModel.getMovies().observe(this, movies -> {
             movieAdapter.setMovies(movies);
 
-            String query = binding.etQuery.getText().toString().trim();
-
-            if (query.isEmpty()) {
-                binding.tvMessage.setText(R.string.msg_welcome);
-            } else if (movies.isEmpty()) {
-                binding.tvMessage.setText(R.string.msg_no_result);
-            } else {
+            if (movies != null && !movies.isEmpty()) {
                 binding.tvMessage.setText(
                         getString(R.string.msg_results, movies.size())
                 );
+            }
+        });
+
+        viewModel.getLoading().observe(this, isLoading -> {
+            boolean loading = Boolean.TRUE.equals(isLoading);
+
+            binding.progressBar.setVisibility(
+                    loading ? android.view.View.VISIBLE : android.view.View.GONE
+            );
+
+            binding.btnSearch.setEnabled(!loading);
+        });
+
+        viewModel.getError().observe(this, message -> {
+            if (message != null && !message.trim().isEmpty()) {
+                binding.tvMessage.setText(message);
             }
         });
 
@@ -98,6 +108,7 @@ public class MainActivity extends AppCompatActivity {
         if (query.isEmpty()) {
             binding.etQuery.setError(getString(R.string.msg_empty));
             viewModel.search("");
+            binding.tvMessage.setText(R.string.msg_welcome);
             return;
         }
 

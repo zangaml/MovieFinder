@@ -1,5 +1,9 @@
 import java.util.Properties
 
+plugins {
+    alias(libs.plugins.android.application)
+}
+
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 
@@ -9,23 +13,20 @@ if (localPropertiesFile.exists()) {
     }
 }
 
-val omdbApiKey = localProperties.getProperty("OMDB_API_KEY", "")
-
-plugins {
-    alias(libs.plugins.android.application)
-}
+val omdbApiKey = localProperties.getProperty("OMDB_API_KEY", "").trim()
 
 android {
     namespace = "ml.univ.moviefinder"
 
     compileSdk {
-        buildFeatures {
-            viewBinding = true
-            buildConfig = true
-        }
         version = release(36) {
             minorApiLevel = 1
         }
+    }
+
+    buildFeatures {
+        viewBinding = true
+        buildConfig = true
     }
 
     defaultConfig {
@@ -64,8 +65,17 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.recyclerview)
+
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
     implementation("androidx.lifecycle:lifecycle-livedata:2.8.7")
+
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    implementation("androidx.room:room-runtime:2.6.1")
+    annotationProcessor("androidx.room:room-compiler:2.6.1")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

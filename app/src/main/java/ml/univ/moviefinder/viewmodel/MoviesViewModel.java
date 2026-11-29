@@ -6,38 +6,70 @@ import androidx.lifecycle.ViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
-import ml.univ.moviefinder.model.FakeData;
+import ml.univ.moviefinder.data.MovieRepository;
 import ml.univ.moviefinder.model.Movie;
 
 public class MoviesViewModel extends ViewModel {
 
-    private final List<Movie> allMovies = FakeData.getMovies();
-
     private final MutableLiveData<List<Movie>> movies =
-            new MutableLiveData<>(new ArrayList<>(allMovies));
+            new MutableLiveData<>(new ArrayList<>());
+
+    private final MutableLiveData<Boolean> loading =
+            new MutableLiveData<>(false);
+
+    private final MutableLiveData<String> error =
+            new MutableLiveData<>();
+
+    private final MovieRepository repository = new MovieRepository();
 
     public LiveData<List<Movie>> getMovies() {
         return movies;
     }
 
-    public void search(String query) {
-        String q = query.trim().toLowerCase(Locale.ROOT);
+    public LiveData<Boolean> getLoading() {
+        return loading;
+    }
 
-        if (q.isEmpty()) {
-            movies.setValue(new ArrayList<>(allMovies));
+    public LiveData<String> getError() {
+        return error;
+    }
+
+    public void search(String query) {
+        String cleanQuery = query.trim();
+
+        if (cleanQuery.isEmpty()) {
+            movies.setValue(new ArrayList<>());
+            error.setValue(null);
+            loading.setValue(false);
             return;
         }
 
-        List<Movie> result = new ArrayList<>();
+        loading.setValue(true);
+        error.setValue(null);
 
-        for (Movie movie : allMovies) {
-            if (movie.getTitle().toLowerCase(Locale.ROOT).contains(q)) {
-                result.add(movie);
-            }
-        }
+        repository.searchMovies(cleanQuery, 1,
+                new MovieRepository.SearchCallback() {
 
-        movies.setValue(result);
+                    @Override
+                    public void onSuccess(
+                            ml.univ.moviefinder.model.SearchResponse result) {
+
+                        movies.setValue(
+                                result.results != null
+                                        ? result.results
+                                        : new ArrayList<>()
+                        );
+
+                        loading.setValue(false);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        movies.setValue(new ArrayList<>());
+                        error.setValue(message);
+                        loading.setValue(false);
+                    }
+                });
     }
 }

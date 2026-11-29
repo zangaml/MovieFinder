@@ -6,6 +6,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,7 +30,11 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
 
     public void setMovies(List<Movie> newMovies) {
         movies.clear();
-        movies.addAll(newMovies);
+
+        if (newMovies != null) {
+            movies.addAll(newMovies);
+        }
+
         notifyDataSetChanged();
     }
 
@@ -55,9 +61,12 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         holder.binding.tvTitle.setText(movie.getTitle());
         holder.binding.tvYear.setText(movie.getYear());
 
-        holder.binding.ivPoster.setImageResource(
-                R.drawable.ic_movie_placeholder
-        );
+        Glide.with(holder.binding.ivPoster.getContext())
+                .load(movie.getPoster())
+                .placeholder(R.drawable.ic_movie_placeholder)
+                .error(R.drawable.ic_movie_placeholder)
+                .centerCrop()
+                .into(holder.binding.ivPoster);
 
         holder.binding.getRoot().setOnClickListener(v -> {
             if (listener != null) {

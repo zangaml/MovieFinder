@@ -8,14 +8,11 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import ml.univ.moviefinder.adapter.MovieAdapter;
 import ml.univ.moviefinder.data.FavoritesStore;
 import ml.univ.moviefinder.databinding.ActivityFavoritesBinding;
-import ml.univ.moviefinder.model.FakeData;
 import ml.univ.moviefinder.model.Movie;
 
 public class FavoritesActivity extends AppCompatActivity {
@@ -46,28 +43,15 @@ public class FavoritesActivity extends AppCompatActivity {
         );
 
         binding.rvFavorites.setAdapter(adapter);
+
+        favoritesStore.getAllFavorites().observe(this, this::displayFavorites);
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        loadFavorites();
-    }
-
-    private void loadFavorites() {
-        Set<String> favoriteIds = favoritesStore.getAll();
-
-        List<Movie> favoriteMovies = new ArrayList<>();
-
-        for (Movie movie : FakeData.getMovies()) {
-            if (favoriteIds.contains(movie.getImdbId())) {
-                favoriteMovies.add(movie);
-            }
-        }
+    private void displayFavorites(List<Movie> favoriteMovies) {
 
         adapter.setMovies(favoriteMovies);
 
-        if (favoriteMovies.isEmpty()) {
+        if (favoriteMovies == null || favoriteMovies.isEmpty()) {
             binding.tvEmpty.setVisibility(View.VISIBLE);
             binding.rvFavorites.setVisibility(View.GONE);
         } else {

@@ -1,42 +1,55 @@
 package ml.univ.moviefinder.data;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
-import java.util.HashSet;
-import java.util.Set;
+import androidx.lifecycle.LiveData;
+
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import ml.univ.moviefinder.model.Movie;
 
 public class FavoritesStore {
 
-    private static final String PREFS = "moviefinder_prefs";
-    private static final String KEY = "favorites";
+    private final MovieDao movieDao;
 
-    private final SharedPreferences prefs;
+    private final ExecutorService executor =
+            Executors.newSingleThreadExecutor();
 
     public FavoritesStore(Context context) {
-        prefs = context.getApplicationContext()
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        movieDao = MovieDatabase.getInstance(context).movieDao();
     }
 
-    public Set<String> getAll() {
-        return new HashSet<>(
-                prefs.getStringSet(KEY, new HashSet<>())
-        );
+    public LiveData<List<Movie>> getAllFavorites() {
+        return movieDao.getAllFavorites();
     }
 
-    public boolean isFavorite(String imdbId) {
-        return getAll().contains(imdbId);
+    public void add(Movie movie) {
+        executor.execute(() -> movieDao.insert(movie));
     }
 
-    public void toggle(String imdbId) {
-        Set<String> favorites = getAll();
+    public void remove(String imdbId) {
+        executor.execute(() -> movieDao.deleteById(imdbId));
+    }
 
-        if (!favorites.remove(imdbId)) {
-            favorites.add(imdbId);
-        }
+    public void toggle(Movie movie) {
+        executor.execute(() -> {
+            if (movieDao.isFavorite(movie.getImdbId())) {
+                movieDao.deleteById(movie.getImdbId());
+            } else {
+                movieDao.insert(movie);
+            }
+        });
+    }
 
-        prefs.edit()
-                .putStringSet(KEY, favorites)
-                .apply();
+    public void isFavorite(String imdbId,
+                           java.util.function.Consumer<Boolean> callback) {
+        executor.execute(() -> {
+            boolean result = movieDao.isFavorite(imdbId);
+
+            new android.os.Handler(android.os.Looper.getMainLooper())
+                    .post(() -> callback.accept(result));
+        });
     }
 }
