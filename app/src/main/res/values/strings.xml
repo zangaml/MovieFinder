@@ -9,4 +9,6 @@
     <string name="cd_poster">Affiche du film</string>
     <string name="msg_no_result">Aucun film trouv&#233;.</string>
     <string name="msg_results">%1$d film(s) trouv&#233;(s).</string>
+    <string name="menu_favorites">Mes favoris</string>
+    <string name="empty_favorites">Aucun film dans vos favoris.</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="cd_poster">Movie poster</string>
     <string name="msg_no_result">No movie found.</string>
     <string name="msg_results">%1$d movie(s) found.</string>
+    <string name="menu_favorites">My favorites</string>
+    <string name="empty_favorites">No movies in your favorites.</string>
 </resources>
