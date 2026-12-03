@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Signature Android - fichiers secrets
+keystore.properties
+*.jks
+*.keystore

@@ -12,6 +12,7 @@ import ml.univ.moviefinder.data.FavoritesStore;
 import ml.univ.moviefinder.data.MovieRepository;
 import ml.univ.moviefinder.databinding.ActivityDetailBinding;
 import ml.univ.moviefinder.model.Movie;
+import ml.univ.moviefinder.util.MovieFormatter;
 
 public class DetailActivity extends AppCompatActivity {
 
@@ -91,31 +92,23 @@ public class DetailActivity extends AppCompatActivity {
                 );
 
                 binding.tvDetailRating.setText(
-                        "Note IMDb : " + valueOrFallback(
-                                movie.getImdbRating(), "Non disponible"
-                        )
+                        "Note IMDb : " + MovieFormatter.valueOrDefault(movie.getImdbRating())
                 );
 
                 binding.tvDetailDirector.setText(
-                        "Realisateur : " + valueOrFallback(
-                                movie.getDirector(), "Non disponible"
-                        )
+                        "Realisateur : " + MovieFormatter.valueOrDefault(movie.getDirector())
                 );
 
                 binding.tvDetailGenre.setText(
-                        "Genre : " + valueOrFallback(
-                                movie.getGenre(), "Non disponible"
-                        )
+                        "Genre : " + MovieFormatter.valueOrDefault(movie.getGenre())
                 );
 
                 binding.tvDetailRuntime.setText(
-                        "Duree : " + valueOrFallback(
-                                movie.getRuntime(), "Non disponible"
-                        )
+                        "Duree : " + MovieFormatter.valueOrDefault(movie.getRuntime())
                 );
 
                 binding.tvDetailPlot.setText(
-                        valueOrFallback(movie.getPlot(), "Resume non disponible.")
+                        MovieFormatter.valueOrDefault(movie.getPlot())
                 );
 
                 Glide.with(DetailActivity.this)
@@ -172,6 +165,7 @@ public class DetailActivity extends AppCompatActivity {
         });
     }
 
+
     private String valueOrFallback(String value, String fallback) {
         if (value == null || value.trim().isEmpty()
                 || "N/A".equalsIgnoreCase(value.trim())) {
@@ -182,7 +176,6 @@ public class DetailActivity extends AppCompatActivity {
 
         return value;
     }
-
     private void shareMovie() {
         String movieTitle = title != null ? title : "Film";
         String movieYear = year != null ? year : "";

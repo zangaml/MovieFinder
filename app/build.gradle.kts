@@ -14,6 +14,15 @@ if (localPropertiesFile.exists()) {
 }
 
 val omdbApiKey = localProperties.getProperty("OMDB_API_KEY", "").trim()
+val signingProperties = Properties()
+val signingPropertiesFile = rootProject.file("keystore.properties")
+
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.inputStream().use { input ->
+        signingProperties.load(input)
+    }
+}
+
 
 android {
     namespace = "ml.univ.moviefinder"
@@ -45,11 +54,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file(signingProperties.getProperty("storeFile"))
+            storePassword = signingProperties.getProperty("storePassword")
+            keyAlias = signingProperties.getProperty("keyAlias")
+            keyPassword = signingProperties.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 

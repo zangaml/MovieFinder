@@ -33,9 +33,7 @@ public class MovieRepository {
                             Response<SearchResponse> response) {
 
                         if (!response.isSuccessful()) {
-                            callback.onError(
-                                    "Erreur HTTP : " + response.code()
-                            );
+                            callback.onError(httpErrorMessage(response.code()));
                             return;
                         }
 
@@ -81,9 +79,7 @@ public class MovieRepository {
                             Response<Movie> response) {
 
                         if (!response.isSuccessful()) {
-                            callback.onError(
-                                    "Erreur HTTP : " + response.code()
-                            );
+                            callback.onError(httpErrorMessage(response.code()));
                             return;
                         }
 
@@ -109,5 +105,13 @@ public class MovieRepository {
                         );
                     }
                 });
+    }
+
+    private String httpErrorMessage(int code) {
+        if (code == 401) {
+            return "Clé API invalide ou non autorisée. Vérifie ta clé OMDb.";
+        }
+
+        return "Erreur HTTP : " + code;
     }
 }
